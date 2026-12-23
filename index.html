@@ -9,25 +9,26 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#09090f;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 body{position:relative;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);overflow:hidden}
-body::before{content:"";position:absolute;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(45% 35% at 20% 15%,rgba(255,77,109,.20),transparent 70%),radial-gradient(50% 40% at 85% 55%,rgba(77,140,255,.17),transparent 70%),radial-gradient(60% 40% at 30% 100%,rgba(120,80,200,.16),transparent 70%);animation:drift 24s ease-in-out infinite alternate}
-@keyframes drift{to{transform:translate(4%,3%) scale(1.08)}}
+body::before{content:"";position:absolute;inset:-20%;z-index:0;pointer-events:none;background:radial-gradient(45% 35% at 20% 15%,rgba(255,77,109,.20),transparent 70%),radial-gradient(50% 40% at 85% 55%,rgba(77,140,255,.17),transparent 70%),radial-gradient(60% 40% at 30% 100%,rgba(120,80,200,.16),transparent 70%)}
 header,#heard,#stagewrap{position:relative;z-index:1}
 header{display:flex;align-items:center;gap:12px;padding:14px 18px 8px}
 #tile{width:46px;height:46px;border-radius:10px;flex:none;background:linear-gradient(135deg,#ff4d6d,#4d6dff);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.4)}
 #tile svg{width:22px;height:22px;fill:#fff;opacity:.92}
 #title{flex:1;min-width:0}
 #title b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:999px;padding:9px 15px;font-size:15px;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:0;border-radius:999px;padding:9px 15px;font-size:15px;cursor:pointer}
 button:active{transform:scale(.96);background:rgba(255,255,255,.2)}
 .round{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
 #micbtn{padding:9px 14px}
 body:not(.started) #micbtn{display:none}
 #heard{min-height:20px;padding:0 20px 4px;font-size:12px;color:rgba(255,255,255,.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #stagewrap{flex:1;min-height:0;position:relative;display:flex}
-#lyrics{flex:1;overflow-y:auto;padding:6vh 14px 55vh;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 88%,transparent)}
+#lyrics{flex:1;overflow-y:auto;padding:6vh 14px 55vh;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;}
+#stagewrap::before{content:'';position:absolute;left:0;right:0;top:0;height:36px;z-index:3;pointer-events:none;background:linear-gradient(#09090f,rgba(9,9,15,0))}
 #lyrics::-webkit-scrollbar{display:none}
 .line{font-size:var(--fs);font-weight:800;line-height:1.14;letter-spacing:-.015em;text-align:left;color:rgba(255,255,255,.34);padding:12px 16px;margin:2px 0;border-radius:22px;transform:scale(.95);transform-origin:left center;filter:blur(calc(min(var(--d,0),4)*.6px));transition:color .35s,transform .35s,filter .45s,background .35s;cursor:pointer}
-.line.cur{color:#fff;transform:scale(1);background:rgba(255,255,255,.085);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.line.far{filter:none}
+.line.cur{color:#fff;transform:scale(1);background:rgba(255,255,255,.085)}
 #cta{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2}
 #bigmic{font-size:21px;font-weight:600;padding:18px 34px;background:rgba(255,255,255,.12)}
 #cta.listening #bigmic{animation:pulse 2.4s ease-in-out infinite}
@@ -43,7 +44,7 @@ body:not(.started) #micbtn{display:none}
 .opts{padding:10px 16px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:rgba(255,255,255,.55);border-top:1px solid rgba(255,255,255,.07)}
 .opts label{display:flex;align-items:center;gap:6px}
 #note{padding:0 16px 8px;font-size:12px;color:rgba(255,255,255,.4)}
-@media (prefers-reduced-motion:reduce){body::before,#cta.listening #bigmic{animation:none}#lyrics{scroll-behavior:auto}.line{transition:none}}
+@media (prefers-reduced-motion:reduce){#cta.listening #bigmic{animation:none}#lyrics{scroll-behavior:auto}.line{transition:none}}
 </style>
 </head>
 <body>
@@ -76,7 +77,8 @@ body:not(.started) #micbtn{display:none}
 // ENGINE-START
 function norm(s){return s.toLowerCase().replace(/['\u2019]/g,'').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean);}
 function lev(a,b){const m=a.length,n=b.length;let p=[];for(let j=0;j<=n;j++)p[j]=j;for(let i=1;i<=m;i++){let c=[i];for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));}p=c;}return p[n];}
-function eq(a,b){if(a===b)return true;const m=Math.min(a.length,b.length);if(m<4||Math.abs(a.length-b.length)>2)return false;return lev(a,b)<=(m>=8?2:1);}
+const EQC=new Map();
+function eq(a,b){if(a===b)return true;const m=Math.min(a.length,b.length);if(m<4||Math.abs(a.length-b.length)>2)return false;const k=a+'|'+b,c=EQC.get(k);if(c!==undefined)return c;const r=lev(a,b)<=(m>=8?2:1);if(EQC.size>30000)EQC.clear();EQC.set(k,r);return r;}
 function parseLRC(s){const out=[];for(const raw of s.split('\n')){const m=raw.match(/^\s*\[(\d+):(\d+(?:\.\d+)?)\]\s*(.*)$/);if(m)out.push({t:(+m[1])*60+(+m[2]),text:m[3].trim()});}return out;}
 function buildSong(title,entries,timed){
   const lines=[];
@@ -120,7 +122,7 @@ function align(heard,song,cur,wide){
   const k=Math.min(8,heard.length);if(k<4)return null;
   const R=heard.slice(-k),S=song.tokens;
   let lo=0,hi=S.length-1;
-  if(!wide&&cur>=0){lo=Math.max(0,cur-6);hi=Math.min(S.length-1,cur+70);}
+  if(!wide&&cur>=0){lo=Math.max(0,cur-24);hi=Math.min(S.length-1,cur+80);}
   let best=null;
   for(let p=lo;p<=hi;p++){
     const seg=S.slice(Math.max(0,p-k-2),p+1);
@@ -164,7 +166,7 @@ const DEMO_LRC=`[00:02.0] Sing along with me tonight
 /* ================= STATE ================= */
 const $=id=>document.getElementById(id);
 const S={entries:new Map(),cur:null,manual:false,songT:0,running:false,rate:1,lastAlignReal:0,snap:null,
-  listening:false,wantListen:false,rec:null,heard:[],ballOn:true,hold:true,curLine:-1,wordPos:-2,lineEls:[],lastTick:0,fs:34,lookahead:1.0,wake:null};
+  listening:false,wantListen:false,rec:null,heard:[],ballOn:true,hold:true,curLine:-1,wordPos:-2,lineEls:[],lastTick:0,fs:34,lookahead:.8,wake:null};
 const HOLD_MS=4500;
 try{const o=JSON.parse(localStorage.getItem('bsa:opts')||'{}');if(o.hold===false)S.hold=false;}catch(e){}
 function saveOpts(){try{localStorage.setItem('bsa:opts',JSON.stringify({hold:S.hold}));}catch(e){}}
@@ -223,7 +225,7 @@ function updateNote(){
 
 /* ================= SONG DISPLAY ================= */
 function showSong(song,manual){
-  S.cur=song;S.manual=!!manual;S.songT=0;S.running=false;S.rate=1;S.snap=null;S.curLine=-1;S.lastAlignReal=performance.now();
+  S.cur=song;S.manual=!!manual;S.songT=0;S.running=false;S.rate=1;S.snap=null;S.curLine=-1;S.lastPos=-1;S.capT=null;S.lastAlignReal=performance.now();
   $('songname').textContent=song.title;
   $('cta').style.display='none';document.body.classList.add('started');
   const box=$('lyrics');box.innerHTML='';S.lineEls=[];
@@ -236,7 +238,7 @@ function showSong(song,manual){
 }
 function jumpLine(li){
   if(!S.cur)return;li=Math.max(0,Math.min(S.cur.lines.length-1,li));
-  S.songT=S.cur.lines[li].t+.01;S.running=true;S.lastAlignReal=performance.now();S.snap=null;updatePlay();
+  S.songT=S.cur.lines[li].t+.01;S.running=true;S.lastAlignReal=performance.now();S.snap=null;S.capT=null;S.lastPos=-1;updatePlay();
 }
 function setStatus(extra){if(extra)$('heard').textContent=extra;}
 function micUI(){
@@ -254,25 +256,31 @@ function frame(now){
   const song=S.cur;
   if(song&&S.running){
     const held=S.listening&&S.hold&&(now-S.lastAlignReal>HOLD_MS);
-    if(!held){S.songT+=dt*S.rate;}
+    if(!held){S.songT+=dt*S.rate;}else S.snap=null;   // BUG FIX: paused time used to be counted as slow singing, so the tempo estimate decayed after every pause
     const last=song.lines[song.lines.length-1];
     if(S.songT>last.end+4){S.running=false;updatePlay();}
   }
   if(song)paint(song);
-  requestAnimationFrame(frame);
 }
 function paint(song){
   const li=lineAt(song,S.songT);
   if(li===S.curLine)return;
   S.curLine=li;
-  S.lineEls.forEach((el,i)=>{const d=i-li;el.className='line'+(d===0?' cur':'');el.style.setProperty('--d',Math.abs(d));});
+  S.lineEls.forEach((el,i)=>{const d=i-li;el.className='line'+(d===0?' cur':Math.abs(d)>4?' far':'');el.style.setProperty('--d',Math.abs(d));});
   const el=S.lineEls[li],box=$('lyrics');
   box.scrollTo({top:Math.max(0,el.offsetTop-box.clientHeight*.16-24)});
 }
 
 /* ================= LISTENING ================= */
+let pendT=null,pendTimer=0,lastProc=0,lastKey='';
+function heardSoon(t){
+  const now=performance.now();pendT=t;
+  if(now-lastProc>=250){lastProc=now;const x=pendT;pendT=null;onHeard(x);}
+  else if(!pendTimer)pendTimer=setTimeout(()=>{pendTimer=0;lastProc=performance.now();const x=pendT;pendT=null;if(x!=null)onHeard(x);},260);
+}
 function onHeard(text){
   const toks=norm(text.slice(-240));
+  const key=toks.slice(-12).join(' ');if(key===lastKey)return;lastKey=key;
   S.heard=toks;
   $('heard').textContent=toks.slice(-9).join(' ');
   if(toks.length<3)return;
@@ -280,9 +288,9 @@ function onHeard(text){
   const now=performance.now();
   // 1. detect/switch song
   if(!S.manual){
-    const need=!S.cur||(now-S.lastAlignReal>12000);
+    const need=!S.cur||(now-S.lastAlignReal>4000);
     if(need&&songs.length){
-      const r=identify(toks,songs,index),a=r[0],b=r[1]||{score:0};
+      const r=identify(S.cur?toks.slice(-12):toks,songs,index),a=r[0],b=r[1]||{score:0};
       if(a&&a.score>=5&&a.score>=1.5*b.score&&a.song!==S.cur){
         const curScore=S.cur?(r.find(x=>x.song===S.cur)||{score:0}).score:0;
         if(!S.cur||a.score>=1.4*curScore){showSong(a.song,false);}
@@ -291,9 +299,10 @@ function onHeard(text){
   }
   // 2. align inside current song
   if(S.cur){
-    const wide=(now-S.lastAlignReal>10000)||!S.running;
-    const curTok=S.cur.tokens.length?tokenAtTime(S.cur,S.songT):-1;
-    const m=align(toks,S.cur,S.running?curTok:-1,wide||!S.running);
+    let wide=(now-S.lastAlignReal>10000)||!S.running;
+    if(wide){if(now-(S.lastWide||0)<1500)wide=false;else S.lastWide=now;}
+        const curTok=S.cur.tokens.length?tokenAtTime(S.cur,S.songT):-1;
+    const m=(wide||S.running)?align(toks,S.cur,S.running?curTok:-1,wide):null;
     if(m){
       const target=timeOfToken(S.cur,m.pos)+S.lookahead;
       if(S.snap){
@@ -318,8 +327,9 @@ async function startListening(){
   if(!SR){setStatus('This browser has no speech recognition. Try Chrome or Safari.');return;}
   S.wantListen=true;document.body.classList.add('started');micUI();
   const rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang='en-US';rec.maxAlternatives=1;
-  rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;onHeard(t);};
-  rec.onstart=()=>{S.listening=true;micUI();};
+  rec.onresult=e=>{if(performance.now()-(S.sessStart||0)>20000){S.sessStart=Infinity;try{rec.stop();}catch(_){}}
+    let t='';for(let i=Math.max(0,e.results.length-6);i<e.results.length;i++)t+=' '+e.results[i][0].transcript;heardSoon(t);};
+  rec.onstart=()=>{S.listening=true;S.sessStart=performance.now();micUI();};
   rec.onerror=e=>{
     if(e.error==='not-allowed'||e.error==='service-not-allowed'){S.wantListen=false;setStatus('Mic blocked. Allow microphone access for this page.');}
     else if(e.error==='network'){setStatus('Speech recognition needs an internet connection.');}
@@ -358,7 +368,7 @@ $('holdchk').checked=S.hold;
 $('holdchk').onchange=e=>{S.hold=e.target.checked;saveOpts();};
 // Preload cached/popular songs quietly so detection is ready before the show starts.
 loadMany([...S.entries.values()].filter(e=>e.pop));
-requestAnimationFrame(t=>{S.lastTick=t;frame(t);});
+S.lastTick=performance.now();setInterval(()=>frame(performance.now()),150);
 window.__bsa={S,onHeard,showSong,buildSong,parseLRC,DEMO_LRC};
 </script>
 </body>
